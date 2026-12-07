@@ -7,3 +7,5 @@ logs/*.log
 .pytest_cache/
 /.claude/
 .claude/
+.idea/
+.DS_Store
