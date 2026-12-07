@@ -9,3 +9,5 @@ logs/*.log
 .claude/
 .idea/
 .DS_Store
+*.docx
+!README.docx
