@@ -60,6 +60,16 @@ DuckDB는 프로그램 안에 내장해서 쓰는 분석용 데이터베이스�
 - **Parquet·S3 직접 지원:** 파일을 데이터베이스에 다시 적재하지 않고 MinIO에 있는 파일을 바로 조회한다. 데이터 복사본이 생기지 않아 저장소와 분석 결과가 어긋날 일이 없다.
 - **Python 연동:** 쿼리 결과를 Python 객체로 바로 받아서 FastAPI 응답으로 넘길 수 있다.
 
+## 현재 실제 서비스에서의 응용
+
+AWS S3(Data Lake) + MongoDB Cluster(Data Mart / HUB) + Redis Cluster + 1st Party Data(feat. WSS) + 3rd Party Data(MNP TOOL) 구성에 사용 중이다.
+
+- **수집:** 방문자의 실시간 여정 데이터(1st party)는 웹소켓으로, 커머스의 상품·주문 등 운영에 필요한 데이터와 MNP TOOL의 데이터는 cron job으로 각각 MongoDB에 저장한다.
+- **캐싱:** 상품 데이터는 Redis에 캐싱한다(TTL 3일).
+- **분석용 저장:** 여정 데이터와 기타 분석이 필요한 데이터는 Parquet으로 변환해서 S3에 Hive 파티션 형태로 저장한다.
+- **운영 데이터 제공:** 운영에 필요한 데이터는 life-cycle 주기를 TTL로 설정해서 실시간으로 제공한다.
+- **분석:** 분석용 데이터는 인메모리 쿼리 엔진인 DuckDB를 활용해 SQL 문으로 쿼리하여 분석한다.
+
 ## 디렉터리 구조
 
 | 경로 | 역할 |
@@ -153,7 +163,7 @@ FastAPI `TestClient`는 개발 의존성 `httpx2`로 동작한다(`uv sync`로 �
 - 대시보드: 커밋 수 보조축 눈금을 정수로 표시하고, 커밋 수 선 그래프의 곡선 보간을 없애 실제 값대로 잇도록 수정
 - 대시보드: "이번 주 vs 지난 주" 요청도 다른 API와 같은 공통 헬퍼로 호출해, 실패하면 응답 상태와 오류 내용을 표시
 - 테스트 의존성: `httpx`를 `httpx2`로 교체해 Starlette 1.10 `TestClient`의 지원 중단 경고 제거
-- 문서: README에 MinIO와 DuckDB의 역할과 장점 설명 추가
+- 문서: README에 MinIO와 DuckDB의 역할과 장점, 실제 서비스에서의 응용 사례 추가
 
 ### 0.1.0
 
