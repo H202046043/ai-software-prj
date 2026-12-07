@@ -5,3 +5,5 @@ __pycache__/
 data/
 logs/*.log
 .pytest_cache/
+/.claude/
+.claude/
